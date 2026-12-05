@@ -118,12 +118,13 @@ a { color: inherit; text-decoration: none; }
 }
 .experience-progress { position: fixed; z-index: 70; inset: 0 0 auto; height: 3px; background: transparent; }
 .experience-progress span { display: block; height: 100%; background: var(--rose); box-shadow: 0 0 12px var(--rose); transition: width .12s linear; }
-.gift-screen { position: fixed; z-index: 80; inset: 0; display: grid; place-items: center; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, rgba(128,70,111,.23), transparent 44%), #100d18; }
+.gift-screen { position: fixed; z-index: 80; inset: 0; min-height: 100dvh; display: grid; place-items: center; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, rgba(128,70,111,.23), transparent 44%), #100d18; }
 .gift-content { position: relative; z-index: 1; width: min(440px, calc(100% - 35px)); text-align: center; }
 .gift-content h1 { margin: 20px 0 7px; font-family: var(--font-display); font-size: clamp(2.4rem,8vw,3.8rem); font-weight: 400; letter-spacing: -.05em; }
 .gift-content h1 span { color: #f394aa; }
 .gift-content>p { color: #d3c7d4; font-size: .95rem; }
-.gift-illustration { position: relative; display: grid; width: 240px; height: 265px; margin: 14px auto 0; place-items: center; border: 0; background: transparent; color: var(--rose); cursor: pointer; overflow: visible !important; }
+.gift-illustration { position: relative; display: grid; width: 240px; height: 265px; margin: 14px auto 0; place-items: center; border: 0; background: transparent; color: var(--rose); cursor: pointer; touch-action: manipulation; overflow: visible !important; }
+.gift-tilt-wrap { display: inline-block; transition: transform .22s ease-out; transform-style: preserve-3d; }
 .gift-glow { position: absolute; width: 210px; height: 210px; border-radius: 50%; background: radial-gradient(circle, rgba(240,122,164,.26), rgba(243,203,139,.1) 55%, transparent 75%); filter: blur(22px); transition: transform .35s ease, opacity .35s ease; }
 .gift-illustration:hover .gift-glow { transform: scale(1.18); }
 .gift-halo-ring { position: absolute; width: 176px; height: 176px; border: 1px dashed rgba(243,203,139,.35); border-radius: 50%; animation: halo-spin 18s linear infinite; pointer-events: none; }
@@ -136,15 +137,15 @@ a { color: inherit; text-decoration: none; }
   clip-path: polygon(22% 100%, 78% 100%, 100% 0, 0 0);
   transform-origin: bottom center; filter: blur(4px);
 }
-.gift-box { position: relative; display: block; width: 146px; height: 118px; margin-top: 24px; border: 1px solid rgba(255,230,238,.55); border-radius: 12px 12px 20px 20px; background: linear-gradient(145deg,#e2759c,#9c4176 58%,#6e2b58); box-shadow: 0 26px 70px rgba(0,0,0,.44), inset 0 2px 10px rgba(255,255,255,.3), inset 0 -10px 22px rgba(45,10,32,.35); transition: transform .22s ease-out; transform-style: preserve-3d; }
+.gift-box { position: relative; display: block; width: 146px; height: 118px; margin-top: 24px; border: 1px solid rgba(255,230,238,.55); border-radius: 12px 12px 20px 20px; background: linear-gradient(145deg,#e2759c,#9c4176 58%,#6e2b58); box-shadow: 0 26px 70px rgba(0,0,0,.44), inset 0 2px 10px rgba(255,255,255,.3), inset 0 -10px 22px rgba(45,10,32,.35); }
 .gift-box-shine { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(115deg, rgba(255,255,255,.22), transparent 44%); pointer-events: none; }
 .gift-ribbon-horizontal { position: absolute; left: 0; right: 0; top: 52px; height: 18px; background: linear-gradient(180deg,#ffe4af,#f2c379,#cf9545); box-shadow: 0 2px 8px rgba(0,0,0,.22); }
 .gift-lid { position: absolute; left: -10px; top: -14px; width: 164px; height: 32px; border-radius: 10px; border: 1px solid rgba(255,235,240,.45); background: linear-gradient(145deg,#f8b2c4,#c45b8b); box-shadow: 0 8px 18px rgba(0,0,0,.32), inset 0 2px 5px rgba(255,255,255,.35); z-index: 3; }
 .gift-lid-ribbon { position: absolute; top: 0; bottom: 0; left: 69px; width: 24px; background: linear-gradient(90deg,#f2c379,#ffe7b8,#dca250); }
 .gift-ribbon { position: absolute; inset: 0 60px; background: linear-gradient(90deg,#f2c379,#ffe4af,#d89d4c); box-shadow: 0 0 12px rgba(243,203,139,.25); z-index: 2; }
-.gift-ribbon::before { position: absolute; top: -32px; left: -10px; width: 28px; height: 30px; border: 7px solid #f7d18e; border-radius: 22px 22px 6px 22px; content: ""; transform: rotate(22deg); box-shadow: 0 4px 10px rgba(0,0,0,.2); }
-.gift-ribbon::after { position: absolute; top: -32px; left: 6px; width: 28px; height: 30px; border: 7px solid #f7d18e; border-radius: 22px 22px 22px 6px; content: ""; transform: rotate(-22deg); box-shadow: 0 4px 10px rgba(0,0,0,.2); }
-.gift-bow { position: absolute; z-index: 4; top: -22px; left: 50%; display: grid; width: 32px; height: 32px; transform: translateX(-50%); place-items: center; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe9be, #dfa451); color: #5f2847; font-size: 15px; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+.gift-ribbon::before { position: absolute; top: -34px; left: -16px; width: 28px; height: 30px; border: 7px solid #f7d18e; border-radius: 22px 22px 6px 22px; content: ""; transform: rotate(22deg); box-shadow: 0 4px 10px rgba(0,0,0,.2); }
+.gift-ribbon::after { position: absolute; top: -34px; left: 12px; width: 28px; height: 30px; border: 7px solid #f7d18e; border-radius: 22px 22px 22px 6px; content: ""; transform: rotate(-22deg); box-shadow: 0 4px 10px rgba(0,0,0,.2); }
+.gift-bow { position: absolute; z-index: 4; top: -24px; left: 50%; margin-left: -16px; display: grid; width: 32px; height: 32px; place-items: center; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe9be, #dfa451); color: #5f2847; font-size: 15px; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
 .gift-tag {
   position: absolute; z-index: 5; right: -50px; top: 6px;
   display: inline-flex; align-items: center; gap: 4px;
@@ -1119,5 +1120,8 @@ a { color: inherit; text-decoration: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  html { scroll-behavior: auto !important; }
+  .ambient-sticker, .gift-aurora, .gift-halo-ring, .gift-stars span, .hero-ambient-orbs span, .float-sprite {
+    animation: none !important;
+  }
 }

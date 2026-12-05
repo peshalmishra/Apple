@@ -106,11 +106,6 @@ export default function CelebrationCanvas({ mode, reducedMotion, onComplete }: P
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    if (reducedMotion) {
-      const t = window.setTimeout(() => onComplete?.(), 260);
-      return () => window.clearTimeout(t);
-    }
-
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -131,10 +126,12 @@ export default function CelebrationCanvas({ mode, reducedMotion, onComplete }: P
     window.addEventListener("resize", resize);
 
     const particles: Particle[] = [];
+    const scaleCount = (n: number) => (reducedMotion ? Math.max(12, Math.round(n * 0.35)) : n);
 
     const spawnCannon = (originX: number, originY: number, baseAngle: number, spread: number, count: number, powerScale = 1) => {
       const minDim = Math.min(width, height);
-      for (let i = 0; i < count; i += 1) {
+      const total = scaleCount(count);
+      for (let i = 0; i < total; i += 1) {
         const angle = baseAngle + (Math.random() - 0.5) * spread;
         const speed = (minDim * 0.017 + Math.random() * minDim * 0.022) * powerScale;
         particles.push(createParticle(originX, originY, angle, speed));
@@ -143,8 +140,9 @@ export default function CelebrationCanvas({ mode, reducedMotion, onComplete }: P
 
     const spawnRadial = (cx: number, cy: number, count: number, powerScale = 1) => {
       const minDim = Math.min(width, height);
-      for (let i = 0; i < count; i += 1) {
-        const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+      const total = scaleCount(count);
+      for (let i = 0; i < total; i += 1) {
+        const angle = (i / total) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
         const speed = (4 + Math.random() * minDim * 0.018) * powerScale;
         particles.push(
           createParticle(cx, cy, angle, speed, {

@@ -20,18 +20,19 @@ export default function GiftUnwrapScreen({ receiver, sender, reducedMotion, soun
   function handleUnwrap() {
     if (unwrapping) return;
     setUnwrapping(true);
+    setTilt({ rx: 0, ry: 0 });
     playSfx("unwrap", soundEnabled);
     window.setTimeout(() => {
       onOpen();
-    }, reducedMotion ? 80 : 960);
+    }, 920);
   }
 
   function handlePointerMove(e: React.PointerEvent<HTMLButtonElement>) {
-    if (reducedMotion || unwrapping) return;
+    if (reducedMotion || unwrapping || e.pointerType !== "mouse") return;
     const rect = e.currentTarget.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width - 0.5;
     const y = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ rx: -y * 16, ry: x * 18 });
+    setTilt({ rx: -y * 14, ry: x * 16 });
   }
 
   return (
@@ -39,7 +40,7 @@ export default function GiftUnwrapScreen({ receiver, sender, reducedMotion, soun
       className={`gift-screen ${unwrapping ? "is-unwrapping" : ""}`}
       initial={{ opacity: 1 }}
       animate={{ opacity: 1 }}
-      exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 1.07, filter: "blur(10px)" }}
+      exit={{ opacity: 0, scale: reducedMotion ? 1 : 1.06 }}
       transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
     >
       <div className="gift-aurora" aria-hidden="true" />
@@ -51,7 +52,7 @@ export default function GiftUnwrapScreen({ receiver, sender, reducedMotion, soun
       <div className="gift-content">
         <motion.span
           className="eyebrow inline-flex items-center gap-2"
-          initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+          initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
@@ -71,12 +72,12 @@ export default function GiftUnwrapScreen({ receiver, sender, reducedMotion, soun
           <span className="gift-glow" />
           <span className="gift-halo-ring" aria-hidden="true" />
 
-          {unwrapping && !reducedMotion && (
+          {unwrapping && (
             <>
               <motion.div
                 className="gift-beam"
                 initial={{ opacity: 0, scaleY: 0.2, scaleX: 0.5 }}
-                animate={{ opacity: [0, 0.95, 0.4], scaleY: [0.2, 1.4, 1.8], scaleX: [0.5, 1.15, 1.5] }}
+                animate={{ opacity: [0, 0.95, 0.45], scaleY: [0.2, 1.4, 1.8], scaleX: [0.5, 1.15, 1.5] }}
                 transition={{ duration: 0.85, ease: "easeOut" }}
                 aria-hidden="true"
               />
@@ -101,71 +102,80 @@ export default function GiftUnwrapScreen({ receiver, sender, reducedMotion, soun
             </>
           )}
 
-          <motion.span
-            className="gift-box"
+          <span
+            className="gift-tilt-wrap"
             style={{
               transform: `perspective(700px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
             }}
-            animate={
-              unwrapping && !reducedMotion
-                ? { scale: [1, 1.09, 0.92, 1.02], y: [0, 8, -4, 12] }
-                : reducedMotion
-                  ? {}
-                  : { y: [0, -6, 0] }
-            }
-            transition={
-              unwrapping
-                ? { duration: 0.72, ease: [0.22, 1, 0.36, 1] }
-                : { duration: 3.2, repeat: Infinity, ease: "easeInOut" }
-            }
           >
-            <span className="gift-box-shine" aria-hidden="true" />
-            <span className="gift-ribbon-horizontal" aria-hidden="true" />
-
             <motion.span
-              className="gift-lid"
+              className="gift-box"
               animate={
-                unwrapping && !reducedMotion
-                  ? { y: -95, x: -18, rotate: -26, opacity: 0, scale: 1.05 }
-                  : { y: 0, x: 0, rotate: 0, opacity: 1, scale: 1 }
-              }
-              transition={{ duration: 0.68, delay: unwrapping ? 0.1 : 0, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <span className="gift-lid-ribbon" aria-hidden="true" />
-            </motion.span>
-
-            <motion.span
-              className="gift-ribbon"
-              animate={unwrapping && !reducedMotion ? { scaleY: 0.2, opacity: 0 } : { scaleY: 1, opacity: 1 }}
-              transition={{ duration: 0.38 }}
-            />
-
-            <motion.span
-              className="gift-bow"
-              animate={
-                unwrapping && !reducedMotion
-                  ? { scale: 1.85, y: -55, rotate: 18, opacity: 0 }
-                  : { scale: 1, y: 0, rotate: 0, opacity: 1 }
-              }
-              transition={{ duration: 0.45 }}
-            >
-              ♡
-            </motion.span>
-
-            <motion.span
-              className="gift-tag"
-              animate={
-                unwrapping && !reducedMotion
-                  ? { rotate: 28, y: 18, opacity: 0 }
+                unwrapping
+                  ? { scale: [1, 1.08, 0.94, 1.02], y: [0, 6, -4, 10] }
                   : reducedMotion
-                    ? {}
-                    : { rotate: [-4, 4, -4] }
+                    ? { y: 0 }
+                    : { y: [0, -6, 0] }
               }
-              transition={unwrapping ? { duration: 0.35 } : { duration: 4, repeat: Infinity, ease: "easeInOut" }}
+              transition={
+                unwrapping
+                  ? { duration: 0.72, ease: [0.22, 1, 0.36, 1] }
+                  : { duration: 3.2, repeat: Infinity, ease: "easeInOut" }
+              }
             >
-              <i>For</i> {receiver}
+              <span className="gift-box-shine" aria-hidden="true" />
+              <motion.span
+                className="gift-ribbon-horizontal"
+                animate={unwrapping ? { scaleX: 0.25, opacity: 0 } : { scaleX: 1, opacity: 1 }}
+                transition={{ duration: 0.38 }}
+                aria-hidden="true"
+              />
+
+              <motion.span
+                className="gift-lid"
+                animate={
+                  unwrapping
+                    ? { y: -96, x: -16, rotate: -24, opacity: 0, scale: 1.04 }
+                    : { y: 0, x: 0, rotate: 0, opacity: 1, scale: 1 }
+                }
+                transition={{ duration: 0.68, delay: unwrapping ? 0.08 : 0, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <span className="gift-lid-ribbon" aria-hidden="true" />
+              </motion.span>
+
+              <motion.span
+                className="gift-ribbon"
+                animate={unwrapping ? { scaleY: 0.2, opacity: 0 } : { scaleY: 1, opacity: 1 }}
+                transition={{ duration: 0.38 }}
+              />
+
+              <motion.span
+                className="gift-bow"
+                animate={
+                  unwrapping
+                    ? { scale: 1.85, y: -55, rotate: 18, opacity: 0 }
+                    : { scale: 1, y: 0, rotate: 0, opacity: 1 }
+                }
+                transition={{ duration: 0.45 }}
+              >
+                ♡
+              </motion.span>
+
+              <motion.span
+                className="gift-tag"
+                animate={
+                  unwrapping
+                    ? { rotate: 28, y: 18, opacity: 0 }
+                    : reducedMotion
+                      ? { rotate: 0 }
+                      : { rotate: [-4, 4, -4] }
+                }
+                transition={unwrapping ? { duration: 0.35 } : { duration: 4, repeat: Infinity, ease: "easeInOut" }}
+              >
+                <i>For</i> {receiver}
+              </motion.span>
             </motion.span>
-          </motion.span>
+          </span>
 
           <span className="gift-tap">
             {unwrapping ? "Unwrapping your magic…" : <>Tap to unwrap <ArrowDown size={14} /></>}
@@ -173,16 +183,16 @@ export default function GiftUnwrapScreen({ receiver, sender, reducedMotion, soun
         </button>
 
         <motion.h1
-          initial={reducedMotion ? false : { opacity: 0, y: 14 }}
+          initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.1 }}
+          transition={{ duration: 0.55, delay: 0.08 }}
         >
           Tap to open, <span>{receiver}</span>
         </motion.h1>
         <motion.p
-          initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+          initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.18 }}
+          transition={{ duration: 0.55, delay: 0.16 }}
         >
           There&apos;s a little birthday magic waiting inside.
         </motion.p>
