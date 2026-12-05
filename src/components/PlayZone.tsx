@@ -131,6 +131,7 @@ export default function PlayZone({
 
   // 1. Pop Balloons state
   const [popped, setPopped] = useState<number[]>([]);
+  const [poppingIndices, setPoppingIndices] = useState<number[]>([]);
   const [activeBalloonMsg, setActiveBalloonMsg] = useState<number | null>(null);
   const [popEffects, setPopEffects] = useState<{ id: number; index: number; color: string }[]>([]);
   const [balloonResetSeed, setBalloonResetSeed] = useState(0);
@@ -311,6 +312,7 @@ export default function PlayZone({
   const balloonColors = ["#f47ca6", "#f4c979", "#b38cf5", "#68d3cd", "#ff9678", "#e86399", "#8de4af", "#f8a8d0"];
 
   function popBalloon(index: number) {
+    if (poppingIndices.includes(index)) return;
     if (popped.includes(index)) {
       // Allow tapping an already-popped star to re-read its message
       setActiveBalloonMsg(index);
@@ -318,26 +320,32 @@ export default function PlayZone({
       return;
     }
     playSfx("pop", soundEnabled);
+    setPoppingIndices((prev) => [...prev, index]);
     const effectId = balloonResetSeed * 100 + index;
     setPopEffects((prev) => [...prev, { id: effectId, index, color: balloonColors[index % balloonColors.length] }]);
     window.setTimeout(() => {
       setPopEffects((prev) => prev.filter((item) => item.id !== effectId));
-    }, 650);
+    }, 950);
 
     setActiveBalloonMsg(index);
-    setPopped((current) => {
-      const next = [...current, index];
-      if (next.length === 8) {
-        playSfx("win", soundEnabled);
-        onCelebrate();
-      }
-      return next;
-    });
+    window.setTimeout(() => {
+      setPoppingIndices((prev) => prev.filter((i) => i !== index));
+      setPopped((current) => {
+        if (current.includes(index)) return current;
+        const next = [...current, index];
+        if (next.length === 8) {
+          playSfx("win", soundEnabled);
+          onCelebrate();
+        }
+        return next;
+      });
+    }, reducedMotion ? 20 : 140);
     if ("vibrate" in navigator) navigator.vibrate(30);
   }
 
   function resetBalloons() {
     setPopped([]);
+    setPoppingIndices([]);
     setActiveBalloonMsg(null);
     setPopEffects([]);
     setBalloonResetSeed((s) => s + 1);
@@ -567,28 +575,35 @@ export default function PlayZone({
                   <div className="balloon-field">
                     {balloonMessages.slice(0, 8).map((message, index) => {
                       const isPopped = popped.includes(index);
+                      const isPopping = poppingIndices.includes(index);
                       const isSelected = activeBalloonMsg === index;
                       const slotEffects = popEffects.filter((e) => e.index === index);
+                      const starGlyphs = ["✦", "✧", "★", "⋆"];
                       return (
                         <div key={`${balloonResetSeed}-${index}`} className="balloon-slot">
                           {slotEffects.map((effect) => (
                             <div key={effect.id} className="balloon-pop-fx" aria-hidden="true">
                               <span className="pop-shockwave" style={{ borderColor: effect.color }} />
                               <span className="pop-word">POP!</span>
-                              {Array.from({ length: 8 }, (_, shardIdx) => {
-                                const angle = (shardIdx / 8) * Math.PI * 2;
+                              {Array.from({ length: 12 }, (_, starIdx) => {
+                                const angle = (starIdx / 12) * Math.PI * 2 + (starIdx % 2 ? 0.15 : -0.1);
+                                const radius = 32 + (starIdx % 3) * 14;
                                 return (
                                   <i
-                                    key={shardIdx}
-                                    className="pop-shard"
+                                    key={starIdx}
+                                    className="pop-star-sprinkle"
                                     style={
                                       {
-                                        backgroundColor: shardIdx % 2 === 0 ? effect.color : "#ffd97d",
-                                        "--sx": `${Math.cos(angle) * 34}px`,
-                                        "--sy": `${Math.sin(angle) * 34}px`,
+                                        color: starIdx % 3 === 0 ? effect.color : starIdx % 2 === 0 ? "#ffe38e" : "#fff9e6",
+                                        fontSize: `${11 + (starIdx % 3) * 4}px`,
+                                        animationDelay: `${(starIdx % 4) * 28}ms`,
+                                        "--sx": `${Math.cos(angle) * radius}px`,
+                                        "--sy": `${Math.sin(angle) * radius + 10}px`,
                                       } as React.CSSProperties
                                     }
-                                  />
+                                  >
+                                    {starGlyphs[starIdx % starGlyphs.length]}
+                                  </i>
                                 );
                               })}
                             </div>
@@ -597,33 +612,36 @@ export default function PlayZone({
                           {!isPopped ? (
                             <motion.button
                               type="button"
-                              className={`balloon balloon-v${index % 8}`}
+                              className={`balloon balloon-v${index % 8} ${isPopping ? "is-popping" : ""}`}
                               onClick={() => popBalloon(index)}
                               aria-label={`Pop balloon ${index + 1}`}
                               data-cursor="play"
                               initial={reducedMotion ? false : { scale: 0.4, opacity: 0, y: 18 }}
                               animate={
-                                reducedMotion
-                                  ? { scale: 1, opacity: 1, y: 0 }
-                                  : {
-                                      scale: 1,
-                                      opacity: 1,
-                                      y: [0, -7 - (index % 3) * 2, 0],
-                                      rotate: [index % 2 ? -2.5 : 2.5, index % 2 ? 2.5 : -2.5, index % 2 ? -2.5 : 2.5],
-                                    }
+                                isPopping
+                                  ? { scale: 1.42, opacity: 0, y: -4 }
+                                  : reducedMotion
+                                    ? { scale: 1, opacity: 1, y: 0 }
+                                    : {
+                                        scale: 1,
+                                        opacity: 1,
+                                        y: [0, -7 - (index % 3) * 2, 0],
+                                        rotate: [index % 2 ? -2.5 : 2.5, index % 2 ? 2.5 : -2.5, index % 2 ? -2.5 : 2.5],
+                                      }
                               }
                               transition={
-                                reducedMotion
-                                  ? { duration: 0.2 }
-                                  : {
-                                      scale: { duration: 0.38, delay: index * 0.04, type: "spring", stiffness: 280, damping: 18 },
-                                      opacity: { duration: 0.25, delay: index * 0.04 },
-                                      y: { duration: 2.6 + (index % 4) * 0.45, repeat: Infinity, ease: "easeInOut", delay: index * 0.18 },
-                                      rotate: { duration: 3.1 + (index % 3) * 0.5, repeat: Infinity, ease: "easeInOut", delay: index * 0.15 },
-                                    }
+                                isPopping
+                                  ? { duration: 0.14, ease: "easeOut" }
+                                  : reducedMotion
+                                    ? { duration: 0.2 }
+                                    : {
+                                        scale: { duration: 0.38, delay: index * 0.04, type: "spring", stiffness: 280, damping: 18 },
+                                        opacity: { duration: 0.25, delay: index * 0.04 },
+                                        y: { duration: 2.6 + (index % 4) * 0.45, repeat: Infinity, ease: "easeInOut", delay: index * 0.18 },
+                                        rotate: { duration: 3.1 + (index % 3) * 0.5, repeat: Infinity, ease: "easeInOut", delay: index * 0.15 },
+                                      }
                               }
-                              whileHover={reducedMotion ? undefined : { scale: 1.12, y: -10 }}
-                              whileTap={reducedMotion ? undefined : { scale: 0.92 }}
+                              whileHover={reducedMotion || isPopping ? undefined : { scale: 1.09, y: -6 }}
                             >
                               <span className="balloon-shine" aria-hidden="true" />
                               <span className="balloon-knot" aria-hidden="true" />
@@ -637,11 +655,15 @@ export default function PlayZone({
                               className={`balloon-popped-star ${isSelected ? "is-selected" : ""}`}
                               onClick={() => popBalloon(index)}
                               aria-label={`Re-read balloon ${index + 1}: ${message}`}
-                              initial={reducedMotion ? false : { scale: 0.2, rotate: -35, opacity: 0 }}
-                              animate={{ scale: 1, rotate: 0, opacity: 1 }}
+                              initial={reducedMotion ? false : { scale: 0.5, opacity: 0 }}
+                              animate={{ scale: 1, opacity: 1 }}
                               transition={{ type: "spring", stiffness: 360, damping: 18 }}
-                              whileHover={reducedMotion ? undefined : { scale: 1.18 }}
+                              whileHover={reducedMotion ? undefined : { scale: 1.15 }}
                             >
+                              <i className="sprinkle-halo sprinkle-1" aria-hidden="true">✧</i>
+                              <i className="sprinkle-halo sprinkle-2" aria-hidden="true">⋆</i>
+                              <i className="sprinkle-halo sprinkle-3" aria-hidden="true">✦</i>
+                              <i className="sprinkle-halo sprinkle-4" aria-hidden="true">✧</i>
                               <span>✦</span>
                               <small>{index + 1}</small>
                             </motion.button>
