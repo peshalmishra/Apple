@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { BirthdayPageData, ThemeId } from "@/lib/birthday";
-import { demoBirthday, recipientName, senderName, themeOptions } from "@/lib/birthday";
+import { recipientName, senderName } from "@/lib/birthday";
 import { BirthdayMusicBox, playSfx } from "@/lib/sound";
 import CelebrationCanvas from "@/components/CelebrationCanvas";
 import CustomCursor from "@/components/CustomCursor";
@@ -42,15 +42,6 @@ type Props = { slug: string; initialPage: BirthdayPageData | null };
 
 const blur =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10'%3E%3Crect width='16' height='10' fill='%2331263a'/%3E%3C/svg%3E";
-
-const themeSwatches: Record<ThemeId, string> = {
-  "midnight-rose": "#e982a4",
-  "golden-hour": "#f2a35c",
-  "ocean-dream": "#54c9c4",
-  "lavender-galaxy": "#b69bff",
-  "candy-pop": "#ff76b3",
-  "black-gold": "#e4bd70",
-};
 
 const spriteSets: Record<ThemeId, string[]> = {
   "midnight-rose": ["🎈", "🎉", "🌹", "⭐", "💖", "🎁", "🧸"],
@@ -278,29 +269,6 @@ function CountdownSection({
   );
 }
 
-function DemoThemeDock({ activeTheme, onThemeChange }: { activeTheme: ThemeId; onThemeChange: (theme: ThemeId) => void }) {
-  return (
-    <aside className="demo-theme-dock" aria-label="Try a birthday theme">
-      <span className="demo-theme-caption">DEMO · TRY A THEME</span>
-      <div className="demo-theme-options" role="group" aria-label="Preview birthday themes">
-        {themeOptions.map((theme) => (
-          <button
-            key={theme.id}
-            type="button"
-            className={`demo-theme-option ${activeTheme === theme.id ? "selected" : ""}`}
-            onClick={() => onThemeChange(theme.id)}
-            aria-pressed={activeTheme === theme.id}
-            aria-label={`Preview ${theme.name} theme`}
-          >
-            <span className="demo-theme-swatch" style={{ "--theme-swatch": themeSwatches[theme.id] } as React.CSSProperties} />
-            <span>{theme.name}</span>
-          </button>
-        ))}
-      </div>
-    </aside>
-  );
-}
-
 function Dialog({ title, children, onClose }: { title: string; children: React.ReactNode; onClose: () => void }) {
   const reducedMotion = useReducedMotion();
   useEffect(() => {
@@ -453,7 +421,7 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
   const [audioTime, setAudioTime] = useState(0);
   const [audioDuration, setAudioDuration] = useState(0);
   const [now, setNow] = useState(0);
-  const [themeOverride, setThemeOverride] = useState<ThemeId | "demo" | null>(null);
+  const [themeOverride, setThemeOverride] = useState<ThemeId | null>(null);
   const [appearance, setAppearance] = useState<"dark" | "light">("dark");
   const [themeMenu, setThemeMenu] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -525,10 +493,9 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
         const savedAccent = window.localStorage.getItem("apple-birthday-accent");
         const savedBackground = window.localStorage.getItem("apple-birthday-background");
         if (
-          savedTheme === "demo" ||
           ["midnight-rose", "golden-hour", "ocean-dream", "lavender-galaxy", "candy-pop", "black-gold"].includes(savedTheme || "")
         ) {
-          setThemeOverride(savedTheme as ThemeId | "demo");
+          setThemeOverride(savedTheme as ThemeId);
         }
         if (savedAppearance === "light" || savedAppearance === "dark") setAppearance(savedAppearance);
         if (savedAccent) setCustomAccent(savedAccent);
@@ -693,10 +660,10 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
           <BrandMark />
           <h1 className="mt-6 font-serif text-3xl font-normal">This wish has wandered off</h1>
           <p className="mt-3 text-sm leading-7 text-[var(--muted)]">
-            We couldn&apos;t find that birthday page. Check the link or explore the demo.
+            We couldn&apos;t find that birthday page. Head back to Riri&apos;s birthday surprise.
           </p>
-          <Link className="primary-button mt-6" href="/birthday/riri-demo">
-            Open the demo <ChevronRight size={16} />
+          <Link className="primary-button mt-6" href="/">
+            Open Riri&apos;s page <ChevronRight size={16} />
           </Link>
         </div>
       </main>
@@ -705,8 +672,7 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
 
   const receiver = recipientName(page);
   const sender = senderName(page);
-  const isDemoPage = slug === demoBirthday.slug;
-  const activeTheme = themeOverride === "demo" ? "midnight-rose" : themeOverride ?? page.theme;
+  const activeTheme = themeOverride ?? page.theme;
   const floatingDecor = spritePositions.map((position, index) => ({
     ...position,
     icon: spriteSets[activeTheme][index],
@@ -769,7 +735,7 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
 
   return (
     <main
-      className={`birthday-page theme-${activeTheme} appearance-${appearance} ${unlocked && isDemoPage ? "has-demo-theme-dock" : ""}`}
+      className={`birthday-page theme-${activeTheme} appearance-${appearance}`}
       style={themeStyle}
     >
       <CustomCursor reducedMotion={reducedMotion} />
@@ -835,7 +801,7 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
               whileHover={reducedMotion ? undefined : { y: -2 }}
               whileTap={reducedMotion ? undefined : { scale: 0.96 }}
             >
-              <BrandMark /> <span>Wishes</span>
+              <BrandMark /> <span>For {receiver}</span>
             </motion.a>
             <nav
               id="birthday-page-navigation"
@@ -943,9 +909,8 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
                         { id: "lavender-galaxy", label: "Lavender Galaxy", color: "#aa85e8" },
                         { id: "candy-pop", label: "Candy Pop", color: "#fa9cb7" },
                         { id: "black-gold", label: "Classic Black & Gold", color: "#d8b15c" },
-                        { id: "demo", label: "Demo", color: "#ec8b9d" },
                       ].map(({ id, label, color }, index) => {
-                        const selected = id === "demo" ? themeOverride === "demo" : (themeOverride ?? page.theme) === id;
+                        const selected = (themeOverride ?? page.theme) === id;
                         return (
                           <motion.button
                             key={id}
@@ -954,7 +919,7 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
                             aria-checked={selected}
                             className={`theme-option-choice ${selected ? "selected" : ""}`}
                             onClick={() => {
-                              setThemeOverride(id as ThemeId | "demo");
+                              setThemeOverride(id as ThemeId);
                               setThemeMenu(false);
                               playSfx("tick", soundEnabled);
                             }}
@@ -1528,7 +1493,7 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
 
           <footer className="recipient-footer">
             <a href="#hero" className="brand-mark">
-              <BrandMark /> Wishes
+              <BrandMark /> For {receiver}
             </a>
             <p>Made with love, just for you</p>
             <span>
@@ -1559,8 +1524,6 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
           )}
         </motion.div>
       )}
-
-      {unlocked && isDemoPage && <DemoThemeDock activeTheme={activeTheme} onThemeChange={(theme) => setThemeOverride(theme)} />}
 
       <AnimatePresence>
         {selectedPhoto !== null && (

@@ -11,8 +11,9 @@ const greatVibes = Great_Vibes({
 });
 
 export const metadata: Metadata = {
-  title: "Wishes worth sharing",
-  description: "Make a birthday feel like theirs with a personal page full of memories, letters, and little surprises.",
+  title: "Happy Birthday, Roshani ♡",
+  description: "A birthday surprise made with love for Roshani (Riri), from Peshal.",
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowDown, Heart, Sparkles } from "lucide-react";
 import { useState } from "react";
@@ -192,12 +191,12 @@ export default function GiftUnwrapScreen({ receiver, sender, reducedMotion, soun
         </div>
       </div>
 
-      <Link href="/" className="gift-brand">
+      <div className="gift-brand" aria-label={`Made for ${receiver} by ${sender}`}>
         <span className="brand-icon" aria-hidden="true">
-          <Heart size={20} fill="currentColor" strokeWidth={1.5} />
+          <Heart size={18} fill="currentColor" strokeWidth={1.5} />
         </span>{" "}
-        Wishes
-      </Link>
+        Made for {receiver}
+      </div>
     </motion.div>
   );
 }

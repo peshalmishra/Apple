@@ -1,5 +1,6 @@
-import HomeInteractive from "@/components/HomeInteractive";
+import BirthdayExperience from "@/app/birthday/[slug]/BirthdayExperience";
+import { ririBirthday } from "@/lib/birthday";
 
 export default function Home() {
-  return <HomeInteractive />;
+  return <BirthdayExperience slug={ririBirthday.slug} initialPage={ririBirthday} />;
 }

@@ -40,8 +40,8 @@ export const themeOptions: { id: ThemeId; name: string; description: string }[] 
   { id: "black-gold", name: "Classic Black & Gold", description: "Timeless golden lines" },
 ];
 
-export const demoBirthday: BirthdayPageData = {
-  slug: "riri-demo",
+export const ririBirthday: BirthdayPageData = {
+  slug: "riri",
   recipientFullName: "Roshani",
   recipientNickname: "Riri",
   senderFullName: "Peshal",
