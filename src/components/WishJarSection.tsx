@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Sparkles } from "lucide-react";
 import { useState } from "react";
 import { playSfx } from "@/lib/sound";
+import { deliverMessageToSender } from "@/lib/send-message";
 
 type Props = {
   sender: string;
@@ -29,8 +30,11 @@ export default function WishJarSection({
   soundEnabled,
 }: Props) {
   const [wish, setWish] = useState("");
+  const [wishSending, setWishSending] = useState(false);
   const [wishSent, setWishSent] = useState(false);
   const [wishToSender, setWishToSender] = useState(false);
+  const [wishEmailed, setWishEmailed] = useState(false);
+  const [wishFallbackHref, setWishFallbackHref] = useState("");
   const [wishCount, setWishCount] = useState(0);
   const [orbs, setOrbs] = useState<JarOrb[]>([
     { id: 1, text: "A year full of warm mornings", left: 32, bottom: 24, delay: 0 },
@@ -39,13 +43,30 @@ export default function WishJarSection({
   ]);
   const [peekText, setPeekText] = useState<string | null>(null);
 
-  function submitWish(event: React.FormEvent) {
+  async function submitWish(event: React.FormEvent) {
     event.preventDefault();
     const trimmed = wish.trim();
-    if (!trimmed) return;
+    if (!trimmed || wishSending) return;
+    setWishFallbackHref("");
+    setWishEmailed(false);
+
     if (wishToSender && senderEmail) {
-      window.location.href = `mailto:${senderEmail}?subject=${encodeURIComponent(`A birthday wish from ${recipientLabel}`)}&body=${encodeURIComponent(trimmed)}`;
+      setWishSending(true);
+      const res = await deliverMessageToSender({
+        message: trimmed,
+        kind: "wish",
+        recipientLabel,
+        senderLabel: sender,
+        senderEmail,
+      });
+      setWishSending(false);
+      if (res.ok) {
+        setWishEmailed(true);
+      } else {
+        setWishFallbackHref(res.mailtoHref || "");
+      }
     }
+
     playSfx("wish", soundEnabled);
     setWishSent(true);
     setWishCount((c) => c + 1);
@@ -138,8 +159,8 @@ export default function WishJarSection({
             onChange={(e) => setWish(e.target.value)}
             maxLength={140}
           />
-          <button className="primary-button" type="submit">
-            {wishToSender ? `Email wish to ${sender}` : "Send it to the jar"} <Sparkles size={15} />
+          <button className="primary-button" type="submit" disabled={wishSending}>
+            {wishSending ? "Sending…" : wishToSender ? `Send wish to ${sender}` : "Send it to the jar"} <Sparkles size={15} />
           </button>
         </form>
 
@@ -162,8 +183,16 @@ export default function WishJarSection({
             className="wish-thanks"
             role="status"
           >
-            {wishToSender ? "Your wish is ready to email ✨" : "Your wish is glowing inside the jar ✨"}
+            {wishEmailed ? `Your wish was sent to ${sender}'s email ✨` : "Your wish is glowing inside the jar ✨"}
           </motion.p>
+        )}
+
+        {wishFallbackHref && (
+          <p className="mt-2 text-xs text-[var(--muted)]" role="status">
+            <a className="underline text-[var(--rose)]" href={wishFallbackHref}>
+              Tap here to send your wish via your email app
+            </a>
+          </p>
         )}
 
         <p className="wish-privacy">Your wish isn&apos;t saved on any server unless you choose to email it.</p>

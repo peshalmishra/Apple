@@ -46,6 +46,7 @@ export const ririBirthday: BirthdayPageData = {
   recipientNickname: "Riri",
   senderFullName: "Peshal",
   senderNickname: "Plpl",
+  senderEmail: "peshalmishra13@gmail.com",
   birthday: "2026-12-09",
   theme: "midnight-rose",
   heroImage: "/images/hero-landscape.jpg",

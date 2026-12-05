@@ -29,6 +29,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { BirthdayPageData, ThemeId } from "@/lib/birthday";
 import { recipientName, senderName } from "@/lib/birthday";
 import { BirthdayMusicBox, playSfx } from "@/lib/sound";
+import { deliverMessageToSender } from "@/lib/send-message";
 import CelebrationCanvas from "@/components/CelebrationCanvas";
 import CustomCursor from "@/components/CustomCursor";
 import GiftUnwrapScreen from "@/components/GiftUnwrapScreen";
@@ -415,7 +416,9 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
   const [paused, setPaused] = useState(false);
   const [selectedPhoto, setSelectedPhoto] = useState<number | null>(null);
   const [reply, setReply] = useState("");
+  const [replySending, setReplySending] = useState(false);
   const [replySent, setReplySent] = useState(false);
+  const [replyFallbackHref, setReplyFallbackHref] = useState("");
   const [audioPlaying, setAudioPlaying] = useState(false);
   const [audioProgress, setAudioProgress] = useState(0);
   const [audioTime, setAudioTime] = useState(0);
@@ -703,14 +706,30 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
     window.scrollTo({ top: 0, behavior: "auto" });
   }
 
-  function submitReply(event: React.FormEvent) {
+  async function submitReply(event: React.FormEvent) {
     event.preventDefault();
-    if (!reply.trim()) return;
-    setReplySent(true);
-    playSfx("wish", soundEnabled);
-    triggerBurst();
-    if (page?.senderEmail) {
-      window.location.href = `mailto:${page.senderEmail}?subject=${encodeURIComponent(`A birthday hello from ${page.recipientFullName}`)}&body=${encodeURIComponent(reply.trim())}`;
+    const trimmed = reply.trim();
+    if (!trimmed || replySending) return;
+    setReplySending(true);
+    setReplySent(false);
+    setReplyFallbackHref("");
+
+    const result = await deliverMessageToSender({
+      message: trimmed,
+      kind: "reply",
+      recipientLabel: receiver,
+      senderLabel: sender,
+      senderEmail: page?.senderEmail || "peshalmishra13@gmail.com",
+    });
+
+    setReplySending(false);
+    if (result.ok) {
+      setReply("");
+      setReplySent(true);
+      playSfx("wish", soundEnabled);
+      triggerBurst();
+    } else {
+      setReplyFallbackHref(result.mailtoHref || "");
     }
   }
 
@@ -1421,8 +1440,8 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
                   required
                   maxLength={500}
                 />
-                <button className="primary-button" type="submit">
-                  <Send size={15} /> Send
+                <button className="primary-button" type="submit" disabled={replySending}>
+                  <Send size={15} /> {replySending ? "Sending…" : "Send"}
                 </button>
               </div>
               {replySent && (
@@ -1432,11 +1451,17 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
                   initial={reducedMotion ? false : { opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                 >
-                  <Check size={14} />{" "}
-                  {page.senderEmail
-                    ? "Your message is ready to send in your email app."
-                    : `Sent with love to ${sender} ✨`}
+                  <Check size={14} /> Sent straight to {sender}&apos;s email! 💖
                 </motion.span>
+              )}
+              {replyFallbackHref && (
+                <p className="mt-2 text-xs text-[var(--muted)]" role="status">
+                  Automatic email delivery isn&apos;t activated yet.{" "}
+                  <a className="underline text-[var(--rose)]" href={replyFallbackHref}>
+                    Tap here to send via your email app
+                  </a>
+                  .
+                </p>
               )}
             </form>
             <SectionDivider />
