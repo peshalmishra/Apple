@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { ArrowDown, Heart, Sparkles } from "lucide-react";
 import { useState } from "react";
-import { playSfx } from "@/lib/sound";
+import { playSfx, unlockAudioContext } from "@/lib/sound";
 
 type Props = {
   receiver: string;
@@ -21,6 +21,7 @@ export default function GiftUnwrapScreen({ receiver, sender, reducedMotion, soun
     if (unwrapping) return;
     setUnwrapping(true);
     setTilt({ rx: 0, ry: 0 });
+    unlockAudioContext();
     playSfx("unwrap", soundEnabled);
     window.setTimeout(() => {
       onOpen();

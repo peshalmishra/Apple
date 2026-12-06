@@ -28,6 +28,10 @@ function getAudioContext(): AudioContext | null {
   return sharedAudioCtx;
 }
 
+export function unlockAudioContext() {
+  getAudioContext();
+}
+
 function playTone(
   ctx: AudioContext,
   freq: number,
@@ -139,7 +143,8 @@ const MELODY_NOTES: [number, number][] = [
   [659.25, 0.55], // E5
   [523.25, 0.55], // C5
   [587.33, 0.55], // D5
-  [523.25, 1.25], // C5
+  [523.25, 1.35], // C5
+  [0, 0.9], // gentle breath before next loop
 ];
 
 export class BirthdayMusicBox {
@@ -173,10 +178,11 @@ export class BirthdayMusicBox {
     const ctx = getAudioContext();
     if (!ctx) return;
     const [freq, duration] = MELODY_NOTES[this.stepIndex % MELODY_NOTES.length];
-    const gainLevel = 0.042 * this.volume;
-    if (gainLevel > 0.001) {
-      playTone(ctx, freq, duration * 1.15, "sine", gainLevel, 0);
-      playTone(ctx, freq * 2, duration * 0.65, "triangle", gainLevel * 0.22, 0);
+    const gainLevel = 0.032 * this.volume;
+    if (freq > 0 && gainLevel > 0.001) {
+      playTone(ctx, freq, duration * 1.2, "sine", gainLevel, 0);
+      playTone(ctx, freq * 2, duration * 0.6, "triangle", gainLevel * 0.18, 0);
+      playTone(ctx, freq * 0.5, duration * 1.1, "sine", gainLevel * 0.25, 0);
     }
     this.stepIndex = (this.stepIndex + 1) % MELODY_NOTES.length;
     this.timer = window.setTimeout(() => this.scheduleNext(), duration * 1000);

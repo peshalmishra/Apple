@@ -28,7 +28,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { BirthdayPageData, ThemeId } from "@/lib/birthday";
 import { recipientName, senderName } from "@/lib/birthday";
-import { BirthdayMusicBox, playSfx } from "@/lib/sound";
+import { BirthdayMusicBox, playSfx, unlockAudioContext } from "@/lib/sound";
 import { deliverMessageToSender } from "@/lib/send-message";
 import CelebrationCanvas from "@/components/CelebrationCanvas";
 import CustomCursor from "@/components/CustomCursor";
@@ -450,6 +450,7 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
   const [themeMenu, setThemeMenu] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [musicEnabled, setMusicEnabled] = useState(false);
+  const [specialSongPlaying, setSpecialSongPlaying] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [showBackTop, setShowBackTop] = useState(false);
@@ -459,6 +460,7 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
   const [customAccent, setCustomAccent] = useState("");
   const [customBackground, setCustomBackground] = useState("");
   const audioRef = useRef<HTMLAudioElement>(null);
+  const youtubeIframeRef = useRef<HTMLIFrameElement>(null);
   const musicBoxRef = useRef<BirthdayMusicBox | null>(null);
   const carouselTouch = useRef<number | null>(null);
   const reducedMotion = Boolean(useReducedMotion());
@@ -559,11 +561,48 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
     if (audioRef.current) audioRef.current.volume = musicVolume / 100;
   }, [musicVolume]);
 
+  const radioActivelyPlaying = unlocked && musicEnabled && !audioPlaying && !specialSongPlaying;
+
   useEffect(() => {
-    if (!musicEnabled) {
+    if (radioActivelyPlaying) {
+      musicBoxRef.current?.start();
+    } else {
       musicBoxRef.current?.stop();
     }
-  }, [musicEnabled]);
+  }, [radioActivelyPlaying]);
+
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (
+        event.origin !== "https://www.youtube-nocookie.com" &&
+        event.origin !== "https://www.youtube.com"
+      ) {
+        return;
+      }
+      if (typeof event.data !== "string") return;
+      try {
+        const parsed = JSON.parse(event.data) as {
+          event?: string;
+          info?: number | { playerState?: number };
+        };
+        const state =
+          parsed.event === "onStateChange" && typeof parsed.info === "number"
+            ? parsed.info
+            : typeof parsed.info === "object" && parsed.info !== null && typeof parsed.info.playerState === "number"
+              ? parsed.info.playerState
+              : null;
+        if (state === 1 || state === 3) {
+          setSpecialSongPlaying(true);
+        } else if (state === 0 || state === 2) {
+          setSpecialSongPlaying(false);
+        }
+      } catch {
+        // Ignore non-JSON YouTube messages
+      }
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
 
   useEffect(() => {
     if (!unlocked) return;
@@ -638,20 +677,13 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
   const finishPartySequence = useCallback(() => setPartyCount(0), []);
   const finishBurst = useCallback(() => setBurstCount(0), []);
 
-  async function toggleBirthdayMusic() {
+  function toggleBirthdayMusic() {
+    unlockAudioContext();
     if (!musicEnabled) {
+      setSpecialSongPlaying(false);
       setMusicEnabled(true);
-      if (audioRef.current && page?.voiceNoteUrl) {
-        await audioRef.current.play().catch(() => {
-          musicBoxRef.current?.start();
-        });
-      } else {
-        musicBoxRef.current?.start();
-      }
     } else {
       setMusicEnabled(false);
-      musicBoxRef.current?.stop();
-      audioRef.current?.pause();
     }
   }
 
@@ -714,13 +746,19 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
   const compliment = page.compliments[complimentIndex % page.compliments.length];
 
   function openSurprise() {
+    unlockAudioContext();
     setUnlocked(true);
+    setMusicEnabled(true);
+    setSpecialSongPlaying(false);
     setPartyCount((c) => c + 1);
     document.documentElement.classList.add("audio-unlocked");
   }
 
   function replayWholeExperience() {
     setUnlocked(false);
+    setMusicEnabled(false);
+    setAudioPlaying(false);
+    setSpecialSongPlaying(false);
     setComplimentIndex(0);
     setReply("");
     setReplySent(false);
@@ -919,10 +957,18 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
             <div className="top-actions">
               <button
                 type="button"
-                className={`icon-button top-control music-control ${musicEnabled ? "is-active-control" : ""}`}
+                className={`icon-button top-control music-control ${radioActivelyPlaying ? "is-active-control" : ""}`}
                 onClick={toggleBirthdayMusic}
-                aria-label={musicEnabled ? "Pause birthday music" : "Play birthday music"}
-                title={musicEnabled ? "Pause Birthday Radio" : "Play Birthday Radio"}
+                aria-label={musicEnabled ? "Mute birthday radio" : "Play birthday radio"}
+                title={
+                  audioPlaying
+                    ? "Birthday Radio paused for Voice Note"
+                    : specialSongPlaying
+                      ? "Birthday Radio paused for Special Song"
+                      : musicEnabled
+                        ? "Birthday Radio Playing (click to pause)"
+                        : "Play Birthday Radio"
+                }
               >
                 <Music size={16} />
               </button>
@@ -1330,7 +1376,13 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
                       <i />
                       <i />
                     </span>
-                    <span>{musicEnabled ? "Birthday Radio is playing" : "Our favourite song, just for you"}</span>
+                    <span>
+                      {specialSongPlaying
+                        ? "Special song is playing ♪"
+                        : radioActivelyPlaying
+                          ? "Birthday Radio is playing in background"
+                          : "Our favourite song, just for you"}
+                    </span>
                   </div>
                   {youtubeId && (
                     <a
@@ -1338,6 +1390,7 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
                       target="_blank"
                       rel="noopener noreferrer"
                       className="quiet-button !min-h-9 !px-3.5 !text-xs"
+                      onClick={() => setSpecialSongPlaying(true)}
                     >
                       Open in YouTube ↗
                     </a>
@@ -1347,12 +1400,23 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
               <div className="video-frame">
                 {youtubeId ? (
                   <iframe
-                    src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(youtubeId)}`}
+                    ref={youtubeIframeRef}
+                    src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(youtubeId)}?enablejsapi=1&rel=0`}
                     title={`A birthday song for ${receiver}`}
                     loading="lazy"
                     allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     referrerPolicy="strict-origin-when-cross-origin"
                     allowFullScreen
+                    onLoad={() => {
+                      const win = youtubeIframeRef.current?.contentWindow;
+                      if (win) {
+                        win.postMessage(JSON.stringify({ event: "listening", id: "special-song" }), "*");
+                        win.postMessage(
+                          JSON.stringify({ event: "command", func: "addEventListener", args: ["onStateChange"] }),
+                          "*",
+                        );
+                      }
+                    }}
                   />
                 ) : (
                   <div className="video-placeholder">
@@ -1392,7 +1456,13 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
                       ref={audioRef}
                       src={page.voiceNoteUrl}
                       preload="metadata"
-                      onPlay={() => setAudioPlaying(true)}
+                      onPlay={() => {
+                        setAudioPlaying(true);
+                        youtubeIframeRef.current?.contentWindow?.postMessage(
+                          JSON.stringify({ event: "command", func: "pauseVideo", args: [] }),
+                          "*",
+                        );
+                      }}
                       onPause={() => setAudioPlaying(false)}
                       onLoadedMetadata={(event) => setAudioDuration(event.currentTarget.duration)}
                       onTimeUpdate={(event) => {
@@ -1425,8 +1495,6 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
                             audio.pause();
                             setAudioPlaying(false);
                           } else {
-                            musicBoxRef.current?.stop();
-                            setMusicEnabled(false);
                             await audio.play();
                             setAudioPlaying(true);
                           }
@@ -1571,15 +1639,23 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
                     type="button"
                     className="floating-music-art"
                     onClick={toggleBirthdayMusic}
-                    aria-label={musicEnabled ? "Pause music" : "Play music"}
+                    aria-label={musicEnabled ? "Pause birthday radio" : "Play birthday radio"}
                   >
-                    <span className={musicEnabled ? "spinning" : ""}>
+                    <span className={radioActivelyPlaying ? "spinning" : ""}>
                       <Heart size={18} fill="currentColor" />
                     </span>
                   </button>
                   <div className="floating-music-copy">
                     <strong>Birthday Radio</strong>
-                    <small>{musicEnabled ? "Playing gentle melody ♪" : "Tap heart to play"}</small>
+                    <small>
+                      {audioPlaying
+                        ? "Paused for Voice Note"
+                        : specialSongPlaying
+                          ? "Paused for Special Song"
+                          : musicEnabled
+                            ? "Playing birthday melody ♪"
+                            : "Tap heart to play"}
+                    </small>
                   </div>
                   <input
                     aria-label="Music volume"
@@ -1601,7 +1677,7 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
               onClick={() => setFloatingMusicOpen((value) => !value)}
               aria-label="Toggle floating music player"
             >
-              {musicEnabled ? <Pause size={16} /> : <Music size={16} />}
+              {radioActivelyPlaying ? <Pause size={16} /> : <Music size={16} />}
               <span className="music-notes">♪ ♫</span>
             </button>
           </div>
