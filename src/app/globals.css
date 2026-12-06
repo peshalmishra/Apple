@@ -118,12 +118,41 @@ a { color: inherit; text-decoration: none; }
 }
 .experience-progress { position: fixed; z-index: 70; inset: 0 0 auto; height: 3px; background: transparent; }
 .experience-progress span { display: block; height: 100%; background: var(--rose); box-shadow: 0 0 12px var(--rose); transition: width .12s linear; }
-.gift-screen { position: fixed; z-index: 80; inset: 0; min-height: 100dvh; display: grid; place-items: center; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, rgba(128,70,111,.23), transparent 44%), #100d18; }
-.gift-content { position: relative; z-index: 1; width: min(440px, calc(100% - 35px)); text-align: center; }
-.gift-content h1 { margin: 20px 0 7px; font-family: var(--font-display); font-size: clamp(2.4rem,8vw,3.8rem); font-weight: 400; letter-spacing: -.05em; }
+.gift-screen { position: fixed; z-index: 80; inset: 0; min-height: 100dvh; display: grid; place-items: center; overflow-x: hidden; overflow-y: auto; padding: 28px 0 64px; background: radial-gradient(ellipse at 50% 40%, rgba(128,70,111,.23), transparent 44%), #100d18; }
+.gift-content { position: relative; z-index: 1; width: min(460px, calc(100% - 32px)); text-align: center; }
+.gift-content h1 { margin: 12px 0 7px; font-family: var(--font-display); font-size: clamp(2.2rem,7.5vw,3.5rem); font-weight: 400; letter-spacing: -.05em; }
 .gift-content h1 span { color: #f394aa; }
 .gift-content>p { color: #d3c7d4; font-size: .95rem; }
-.gift-illustration { position: relative; display: grid; width: 240px; height: 265px; margin: 14px auto 0; place-items: center; border: 0; background: transparent; color: var(--rose); cursor: pointer; touch-action: manipulation; overflow: visible !important; }
+.gift-runaway-arena { position: relative; z-index: 6; display: grid; place-items: center; min-height: 252px; margin-top: 8px; }
+.gift-runaway-mover { display: inline-grid; place-items: center; will-change: transform; }
+.gift-illustration { position: relative; display: grid; width: 240px; height: 245px; margin: 0 auto; place-items: center; border: 0; background: transparent; color: var(--rose); cursor: pointer; touch-action: manipulation; overflow: visible !important; }
+.gift-gate-card {
+  position: relative; z-index: 2; margin: 12px auto 0; max-width: 390px;
+  border: 1px solid rgba(255,235,244,.16); border-radius: 18px;
+  background: rgba(24,16,32,.78); padding: 14px 15px;
+  box-shadow: 0 18px 45px rgba(0,0,0,.32); backdrop-filter: blur(14px);
+}
+.gift-gate-card.is-wrong { border-color: #ff7a99; animation: gift-gate-shake .36s ease-in-out; }
+@keyframes gift-gate-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-7px); }
+  50% { transform: translateX(7px); }
+  75% { transform: translateX(-4px); }
+}
+.gift-gate-question {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  margin-bottom: 10px; color: #f7dce6; font-size: .84rem; font-weight: 600;
+}
+.gift-gate-question svg { color: var(--gold); flex-shrink: 0; }
+.gift-gate-row { display: flex; gap: 8px; align-items: center; }
+.gift-gate-input { min-width: 0; flex: 1; padding: 10px 13px !important; font-size: .84rem; text-align: center; }
+.gift-gate-error { margin: 8px 0 0; color: #ff9cb5; font-size: .75rem; font-weight: 500; }
+.gift-gate-unlocked {
+  display: inline-flex; align-items: center; gap: 7px; margin-top: 10px;
+  border: 1px solid color-mix(in srgb, var(--gold), transparent 45%); border-radius: 999px;
+  background: color-mix(in srgb, var(--gold), transparent 86%);
+  padding: 8px 16px; color: var(--gold); font-size: .8rem; font-weight: 600;
+}
 .gift-tilt-wrap { display: inline-block; transition: transform .22s ease-out; transform-style: preserve-3d; }
 .gift-glow { position: absolute; width: 210px; height: 210px; border-radius: 50%; background: radial-gradient(circle, rgba(240,122,164,.26), rgba(243,203,139,.1) 55%, transparent 75%); filter: blur(22px); transition: transform .35s ease, opacity .35s ease; }
 .gift-illustration:hover .gift-glow { transform: scale(1.18); }
@@ -159,7 +188,7 @@ a { color: inherit; text-decoration: none; }
 .gift-tap { position: absolute; bottom: 0; display: flex; align-items: center; gap: 7px; color: #e7d8e6; font-size: .75rem; letter-spacing: .05em; animation: gift-bob 1.8s ease-in-out infinite; }
 .from-tag { display: inline-flex; align-items: center; gap: 7px; margin-top: 20px; border: 1px solid rgba(255,255,255,.13); border-radius: 999px; background: rgba(255,255,255,.045); padding: 9px 14px; color: #e6d9e8; font-size: .78rem; }
 .from-tag svg { color: #ee789a; }
-.gift-brand { position: absolute; bottom: 24px; left: 50%; display: flex; align-items: center; gap: 8px; transform: translateX(-50%); color: #c9bccf; font-size: .9rem; font-weight: 700; }
+.gift-brand { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin: 22px auto 0; color: #c9bccf; font-size: .88rem; font-weight: 700; }
 .gift-stars span { position: absolute; color: #f2c487; font-size: 22px; animation: twinkle 3s ease-in-out infinite; }
 .gift-stars span:nth-child(1) { left: 15%; top: 24%; } .gift-stars span:nth-child(2) { right: 18%; top: 21%; animation-delay: .6s; }
 .gift-stars span:nth-child(3) { left: 20%; bottom: 22%; color: #ee789a; animation-delay: 1.3s; } .gift-stars span:nth-child(4) { right: 14%; bottom: 27%; animation-delay: 1.8s; }
