@@ -782,6 +782,41 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
       </AnimatePresence>
 
       {unlocked && <AmbientStickers theme={activeTheme} reducedMotion={reducedMotion} />}
+      <AnimatePresence>
+        {unlocked && audioPlaying && (
+          <motion.div
+            key="voice-romantic-aura"
+            className="voice-romantic-aura"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.9, ease: "easeInOut" }}
+            aria-hidden="true"
+          >
+            <div className="voice-aura-glow" />
+            {!reducedMotion &&
+              Array.from({ length: 16 }, (_, idx) => {
+                const glyphs = ["♡", "✦", "🌹", "✧", "💖", "⋆"];
+                return (
+                  <span
+                    key={idx}
+                    className="voice-romantic-particle"
+                    style={
+                      {
+                        left: `${((idx * 29 + 7) % 92) + 4}%`,
+                        animationDuration: `${6.5 + (idx % 5) * 1.4}s`,
+                        animationDelay: `${-(idx * 0.85)}s`,
+                        fontSize: `${14 + (idx % 4) * 5}px`,
+                      } as React.CSSProperties
+                    }
+                  >
+                    {glyphs[idx % glyphs.length]}
+                  </span>
+                );
+              })}
+          </motion.div>
+        )}
+      </AnimatePresence>
       {partyCount > 0 && (
         <CelebrationCanvas key={`party-${partyCount}`} mode="party" reducedMotion={reducedMotion} onComplete={finishPartySequence} />
       )}
@@ -1308,10 +1343,17 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
             <SectionDivider />
           </section>
 
-          <section id="voice" className="section-space page-width">
+          <section id="voice" className={`section-space page-width ${audioPlaying ? "voice-active-section" : ""}`}>
             <SectionEmoji emoji="🎙️" animation="pulse" />
-            <div className="voice-card soft-card rounded-3xl">
+            <div className={`voice-card soft-card rounded-3xl ${audioPlaying ? "is-playing" : ""}`}>
               <div className={`voice-portrait ${audioPlaying ? "is-playing" : ""}`}>
+                {audioPlaying && (
+                  <div className="voice-portrait-rings" aria-hidden="true">
+                    <span />
+                    <span />
+                    <span />
+                  </div>
+                )}
                 <PageImage
                   src={page.senderImage || page.portraitImage || page.heroImage}
                   alt={`A photo from ${sender}`}
@@ -1328,6 +1370,8 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
                       ref={audioRef}
                       src={page.voiceNoteUrl}
                       preload="metadata"
+                      onPlay={() => setAudioPlaying(true)}
+                      onPause={() => setAudioPlaying(false)}
                       onLoadedMetadata={(event) => setAudioDuration(event.currentTarget.duration)}
                       onTimeUpdate={(event) => {
                         setAudioTime(event.currentTarget.currentTime);
@@ -1336,6 +1380,18 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
                       }}
                       onEnded={() => setAudioPlaying(false)}
                     />
+                    <div className={`voice-waveform ${audioPlaying ? "is-playing" : ""}`} aria-hidden="true">
+                      {Array.from({ length: 18 }, (_, barIdx) => (
+                        <i
+                          key={barIdx}
+                          style={{
+                            animationDelay: `${(barIdx % 6) * 0.14}s`,
+                            height: `${8 + ((barIdx * 7) % 14)}px`,
+                          }}
+                        />
+                      ))}
+                      {audioPlaying && <span className="voice-listening-tag">♡ Listening to {sender}</span>}
+                    </div>
                     <div className="audio-controls">
                       <button
                         type="button"

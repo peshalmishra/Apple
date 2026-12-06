@@ -1021,8 +1021,82 @@ a { color: inherit; text-decoration: none; }
   background: rgba(255,255,255,.35); filter: blur(3px);
 }
 
-/* Voice Portrait Glow, Seek Bar & Back-to-top Ring */
-.voice-portrait.is-playing { box-shadow: 0 0 0 3px var(--rose), 0 0 28px color-mix(in srgb, var(--rose), transparent 40%); }
+/* Voice Portrait Glow, Romantic Aura, Waveform & Back-to-top Ring */
+.voice-romantic-aura {
+  position: fixed; z-index: 4; inset: 0; overflow: hidden; pointer-events: none;
+}
+.voice-aura-glow {
+  position: absolute; inset: -15%;
+  background:
+    radial-gradient(circle at 25% 35%, color-mix(in srgb, var(--rose), transparent 78%), transparent 48%),
+    radial-gradient(circle at 75% 65%, color-mix(in srgb, var(--gold), transparent 82%), transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(40, 10, 28, .28), rgba(10, 5, 16, .52));
+  animation: romantic-candlelight 5.5s ease-in-out infinite alternate;
+}
+@keyframes romantic-candlelight {
+  0% { opacity: .82; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1.05); }
+}
+.voice-romantic-particle {
+  position: absolute; bottom: -40px;
+  color: color-mix(in srgb, var(--rose), #ffdbe8 35%);
+  text-shadow: 0 0 16px color-mix(in srgb, var(--rose), transparent 20%);
+  opacity: 0;
+  animation: romantic-rise linear infinite;
+}
+@keyframes romantic-rise {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(.75) rotate(-8deg); }
+  15% { opacity: .85; }
+  78% { opacity: .72; }
+  100% { opacity: 0; transform: translate3d(26px, -110vh, 0) scale(1.15) rotate(14deg); }
+}
+
+.voice-active-section { position: relative; z-index: 6; }
+.voice-card.is-playing {
+  border-color: color-mix(in srgb, var(--rose), transparent 36%);
+  box-shadow: 0 26px 85px rgba(0,0,0,.35), 0 0 46px color-mix(in srgb, var(--rose), transparent 76%);
+}
+.voice-portrait { overflow: visible; }
+.voice-portrait img, .voice-portrait .page-image-placeholder { border-radius: inherit; }
+.voice-portrait.is-playing { box-shadow: 0 0 0 3px var(--rose), 0 0 32px color-mix(in srgb, var(--rose), transparent 32%); }
+.voice-portrait-rings { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.voice-portrait-rings span {
+  position: absolute; inset: -4px; border-radius: 22px;
+  border: 1.5px solid color-mix(in srgb, var(--rose), var(--gold) 30%);
+  opacity: 0; animation: voice-ring-pulse 2.7s cubic-bezier(.16,.75,.3,1) infinite;
+}
+.voice-portrait-rings span:nth-child(2) { animation-delay: .9s; }
+.voice-portrait-rings span:nth-child(3) { animation-delay: 1.8s; }
+@keyframes voice-ring-pulse {
+  0% { opacity: .72; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.24); }
+}
+
+.voice-waveform {
+  display: flex; align-items: center; gap: 4px; min-height: 28px; margin-top: 16px;
+}
+.voice-waveform i {
+  display: block; width: 3px; border-radius: 999px;
+  background: color-mix(in srgb, var(--rose), #fff 18%);
+  opacity: .38; transform: scaleY(.45); transition: opacity .3s, transform .3s;
+}
+.voice-waveform.is-playing i {
+  opacity: .95;
+  animation: voice-wave-dance .9s ease-in-out infinite alternate;
+}
+@keyframes voice-wave-dance {
+  0% { transform: scaleY(.38); background: var(--rose); }
+  100% { transform: scaleY(1.25); background: var(--gold); }
+}
+.voice-listening-tag {
+  margin-left: 10px; padding: 4px 10px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--rose), transparent 55%);
+  background: color-mix(in srgb, var(--rose), transparent 86%);
+  color: #ffd9e5; font-size: .68rem; font-weight: 600; white-space: nowrap;
+  animation: gentle-pulse 1.8s ease-in-out infinite;
+}
+@keyframes gentle-pulse { 50% { opacity: .72; transform: scale(1.03); } }
+
 .audio-track { cursor: pointer; height: 6px; transition: height .15s; }
 .audio-track:hover { height: 8px; }
 .back-to-top svg.back-top-ring { position: absolute; inset: -1px; width: 45px; height: 45px; transform: rotate(-90deg); pointer-events: none; }
