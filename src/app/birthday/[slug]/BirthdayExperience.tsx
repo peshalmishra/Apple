@@ -1139,7 +1139,24 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.1 }}
               >
-                Happy Birthday<em>{receiver}</em>
+                Happy Birthday
+                <span className="hero-name-line">
+                  <em className="hero-endearment">Meri Pyari</em>
+                  <span
+                    className="riri-special-name"
+                    onClick={() => {
+                      playSfx("sparkle", soundEnabled);
+                      triggerBurst();
+                    }}
+                    title="Tap for sparkles"
+                  >
+                    <span className="riri-shimmer-text">{receiver}</span>
+                    <i className="riri-sparkle riri-s1" aria-hidden="true">✦</i>
+                    <i className="riri-sparkle riri-s2" aria-hidden="true">♡</i>
+                    <i className="riri-sparkle riri-s3" aria-hidden="true">✨</i>
+                    <i className="riri-sparkle riri-s4" aria-hidden="true">✧</i>
+                  </span>
+                </span>
               </motion.h1>
               <motion.p
                 initial={reducedMotion ? false : { opacity: 0, y: 12 }}
