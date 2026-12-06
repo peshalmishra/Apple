@@ -1265,14 +1265,26 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
                 <span className="eyebrow">A song that made me think of you</span>
                 <h2 className="section-title">Our special song</h2>
                 <p className="section-copy">A little soundtrack for your day. Press play whenever you like.</p>
-                <div className="now-playing">
-                  <span className="equalizer" aria-hidden="true">
-                    <i />
-                    <i />
-                    <i />
-                    <i />
-                  </span>
-                  <span>{musicEnabled ? "Birthday Radio is playing" : "Now Playing, just for you"}</span>
+                <div className="flex flex-wrap items-center gap-3 mt-5">
+                  <div className="now-playing !mt-0">
+                    <span className="equalizer" aria-hidden="true">
+                      <i />
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                    <span>{musicEnabled ? "Birthday Radio is playing" : "Our favourite song, just for you"}</span>
+                  </div>
+                  {youtubeId && (
+                    <a
+                      href={page.songUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="quiet-button !min-h-9 !px-3.5 !text-xs"
+                    >
+                      Open in YouTube ↗
+                    </a>
+                  )}
                 </div>
               </div>
               <div className="video-frame">

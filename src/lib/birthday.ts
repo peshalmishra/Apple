@@ -86,7 +86,7 @@ export const ririBirthday: BirthdayPageData = {
   ],
   wheelPrizes: ["A coffee date ☕", "One big hug 🤗", "You pick the playlist 🎶", "A tiny treat 🍰", "One wish, on me ✨", "A memory-making day 💌"],
   scratchMessage: "Your birthday wish is a whole day of doing exactly what makes you happy. Deal? 💖",
-  songUrl: "",
+  songUrl: "https://www.youtube.com/watch?v=eh0oDTZyQ-E&list=RDeh0oDTZyQ-E&start_radio=1",
   voiceNoteUrl: "",
   openWhenLetters: [
     { title: "Open when you miss me", subtitle: "For the days that feel a little far apart", message: "Close your eyes for a second and picture the biggest, silliest hug. I'm sending one your way right now. Distance doesn't change how much you're loved." },
