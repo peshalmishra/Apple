@@ -109,12 +109,60 @@ a { color: inherit; text-decoration: none; }
 .preloader-heart { display: grid; width: 76px; height: 76px; place-items: center; border: 1px solid rgba(238,120,154,.35); border-radius: 50%; color: var(--rose); box-shadow: 0 0 45px rgba(238,120,154,.22); }
 .preloader-screen>span { font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; }
 .birthday-page.appearance-light {
+  --bg: #fff5f3;
   --text: #321f29;
   --muted: #735d69;
   --surface: #fff8f6;
   --surface-2: #f6e8e9;
-  --line: rgba(74, 41, 57, .14);
-  background-image: radial-gradient(ellipse at 12% 8%, color-mix(in srgb, var(--rose), transparent 82%), transparent 38%);
+  --line: rgba(74, 41, 57, .15);
+  --rose: #d94c7a;
+  --rose-deep: #a53159;
+  --gold: #b87324;
+  background-color: var(--bg);
+  background-image: radial-gradient(ellipse at 12% 8%, color-mix(in srgb, var(--rose), transparent 82%), transparent 40%), radial-gradient(ellipse at 88% 72%, color-mix(in srgb, var(--gold), transparent 88%), transparent 42%);
+}
+.birthday-page.appearance-light .floating-menu { background: rgba(255, 248, 246, .86); border-color: rgba(74, 41, 57, .16); box-shadow: 0 8px 28px rgba(74, 41, 57, .08); }
+.birthday-page.appearance-light .floating-menu a { color: #4f3140; }
+.birthday-page.appearance-light .floating-menu a:hover, .birthday-page.appearance-light .floating-menu a[aria-current="location"] { color: var(--rose-deep); }
+.birthday-page.appearance-light .top-control { background: rgba(255, 248, 246, .88); color: #321f29; border-color: rgba(74, 41, 57, .18); }
+.birthday-page.appearance-light .theme-popover { background: rgba(255, 248, 246, .97); border-color: rgba(74, 41, 57, .18); box-shadow: 0 18px 46px rgba(74, 41, 57, .16); }
+.birthday-page.appearance-light .theme-menu-title { color: #735d69; }
+.birthday-page.appearance-light .theme-popover .theme-option-choice { color: #321f29; }
+.birthday-page.appearance-light .theme-popover .theme-option-choice:hover, .birthday-page.appearance-light .theme-popover .theme-option-choice:focus-visible { background: rgba(74, 41, 57, .07); color: #24121b; }
+.birthday-page.appearance-light .theme-popover .theme-option-choice.selected { color: var(--rose-deep); }
+.birthday-page.appearance-light .custom-colors label { color: #5c4350; }
+.birthday-page.appearance-light .countdown-title { color: #321f29; }
+.birthday-page.appearance-light .countdown-subtitle { color: var(--rose-deep); }
+.birthday-page.appearance-light .countdown-panel { background: rgba(255, 255, 255, .74); border-color: rgba(74, 41, 57, .16); box-shadow: 0 18px 48px rgba(122, 65, 92, .12); }
+.birthday-page.appearance-light .countdown-unit { background: rgba(246, 232, 233, .92); border-color: rgba(74, 41, 57, .12); }
+.birthday-page.appearance-light .countdown-unit strong { color: #321f29; }
+.birthday-page.appearance-light .countdown-unit span { color: #735d69; }
+.birthday-page.appearance-light .milk-mocha-stage { background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--rose), transparent 86%), rgba(255, 248, 246, .9) 75%); box-shadow: 0 18px 48px rgba(122, 65, 92, .14); }
+.birthday-page.appearance-light .mm-name-tag { color: #5d3a4b; }
+.birthday-page.appearance-light .game-tabs { background: rgba(255, 248, 246, .9); box-shadow: 0 10px 30px rgba(74, 41, 57, .08); }
+.birthday-page.appearance-light .pop-game,
+.birthday-page.appearance-light .game-board > .simple-game { background: rgba(255, 250, 249, .92); box-shadow: 0 18px 45px rgba(74, 41, 57, .1); }
+.birthday-page.appearance-light .game-counter { background: rgba(74, 41, 57, .06); color: var(--rose-deep); }
+.birthday-page.appearance-light .pop-reveal { background: rgba(246, 232, 233, .75); }
+.birthday-page.appearance-light .pop-reveal p { color: #321f29; }
+.birthday-page.appearance-light .catch-overlay { background: rgba(255, 245, 243, .88); }
+.birthday-page.appearance-light .spin-result { color: var(--gold) !important; }
+.birthday-page.appearance-light .scratch-card.is-scratched { background: linear-gradient(145deg, #f8e9ee, #fff7f4); color: #321f29; border-color: rgba(74, 41, 57, .16); }
+.birthday-page.appearance-light .now-playing,
+.birthday-page.appearance-light .audio-unavailable { color: #4f3140; }
+.birthday-page.appearance-light .audio-track { background: rgba(74, 41, 57, .14); }
+.birthday-page.appearance-light .reply-card > label { color: #4f3140; }
+.birthday-page.appearance-light .wish-thanks { color: var(--rose-deep); }
+.birthday-page.appearance-light .cake-cut { background: rgba(255, 255, 255, .86); color: #321f29; }
+.birthday-page.appearance-light .input,
+.birthday-page.appearance-light .textarea,
+.birthday-page.appearance-light .select { background: rgba(255, 255, 255, .85); color: #321f29; border-color: rgba(74, 41, 57, .2); }
+.birthday-page.appearance-light .floating-music-toggle,
+.birthday-page.appearance-light .floating-music-panel,
+.birthday-page.appearance-light .back-to-top { background: rgba(255, 248, 246, .92); color: #321f29; box-shadow: 0 10px 30px rgba(74, 41, 57, .14); }
+.birthday-page.appearance-light .floating-music-copy strong { color: #321f29; }
+@media (max-width: 760px) {
+  .birthday-page.appearance-light .recipient-topbar .floating-menu { background: rgba(255, 248, 246, .97); }
 }
 .experience-progress { position: fixed; z-index: 70; inset: 0 0 auto; height: 3px; background: transparent; }
 .experience-progress span { display: block; height: 100%; background: var(--rose); box-shadow: 0 0 12px var(--rose); transition: width .12s linear; }
@@ -238,6 +286,7 @@ a { color: inherit; text-decoration: none; }
 .theme-option-choice>svg { color: var(--rose); }
 .theme-option-swatch { width: 14px; height: 14px; flex: 0 0 auto; border: 2px solid rgba(255,255,255,.55); border-radius: 50%; background: var(--swatch-color); box-shadow: 0 0 10px color-mix(in srgb, var(--swatch-color), transparent 48%); }
 .mobile-menu-button { display: none; }
+.mobile-drawer-tools { display: none; }
 .recipient-hero { position: relative; display: flex; min-height: min(850px,100vh); min-height: min(850px,100svh); align-items: center; overflow: hidden; }
 .hero-image { object-fit: cover; object-position: center 43%; filter: brightness(.62) blur(2px); transform: scale(1.025); }
 .page-image-placeholder { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 9px; overflow: hidden; background: radial-gradient(ellipse at 50% 40%,rgba(211,143,171,.2),transparent 58%),linear-gradient(145deg,#211927,#100d18); padding: 18px; color: #f7eaf0; text-align: center; }
@@ -592,6 +641,9 @@ a { color: inherit; text-decoration: none; }
 }
 @media (max-width: 460px) {
   .top-actions .music-control, .top-actions .sfx-control, .top-actions .appearance-control { display: none; }
+  .mobile-drawer-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; border-top: 1px solid var(--line); margin-top: 4px; padding-top: 8px; }
+  .mobile-drawer-tool { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255,255,255,.04); padding: 6px 4px; color: var(--text); font-size: .58rem; cursor: pointer; }
+  .mobile-drawer-tool.is-active { border-color: color-mix(in srgb, var(--rose), transparent 45%); background: color-mix(in srgb, var(--rose), transparent 88%); color: var(--rose); }
   .countdown-panel { gap: 5px; padding: 8px; }.countdown-unit { min-height: 88px; border-radius: 11px; }.countdown-unit strong { font-size: clamp(1.45rem,8vw,2.1rem); letter-spacing: .02em; }.countdown-unit span { gap: 3px; font-size: .48rem; letter-spacing: .07em; }.countdown-unit i { font-size: .65rem; }
   .floating-menu { gap: 9px; }.floating-menu a { font-size: .61rem; }
   .letter-controls { flex-direction: column; align-items: stretch; gap: 10px; padding: 13px; }.letter-controls .quiet-button { min-height: 37px; padding-inline: 11px; font-size: .75rem; }

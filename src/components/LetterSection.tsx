@@ -45,9 +45,7 @@ export default function LetterSection({
 
     const step = () => {
       if (cancelled) return;
-      const nextChar = selectedLetter[count];
-      const increment = nextChar === " " ? 2 : 2;
-      count = Math.min(count + increment, selectedLetter.length);
+      count = Math.min(count + 2, selectedLetter.length);
       setVisibleChars(count);
       if (count < selectedLetter.length) {
         const lastChar = selectedLetter[count - 1];

@@ -637,12 +637,30 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
         revealObserver.observe(element);
       });
 
+    const sectionToNavId: Record<string, string> = {
+      hero: "hero",
+      countdown: "countdown",
+      gallery: "gallery",
+      letter: "letter",
+      amazing: "letter",
+      play: "play",
+      song: "play",
+      voice: "play",
+      closing: "closing",
+      letters: "closing",
+      wish: "closing",
+      surprise: "closing",
+    };
+
     const sectionObserver = new IntersectionObserver(
       (entries) => {
         const visible = entries
           .filter((entry) => entry.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible) setSection(visible.target.id || "hero");
+        if (visible) {
+          const rawId = visible.target.id || "hero";
+          setSection(sectionToNavId[rawId] ?? rawId);
+        }
       },
       { rootMargin: "-35% 0px -55%", threshold: [0, 0.1, 0.35] },
     );
@@ -952,6 +970,42 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
                   <span className="nav-label">{label}</span>
                 </motion.a>
               ))}
+              <div className="mobile-drawer-tools" role="group" aria-label="Quick controls">
+                <button
+                  type="button"
+                  className={`mobile-drawer-tool ${radioActivelyPlaying ? "is-active" : ""}`}
+                  onClick={toggleBirthdayMusic}
+                  aria-label={musicEnabled ? "Mute Birthday Radio" : "Play Birthday Radio"}
+                >
+                  <Music size={14} />
+                  <span>{musicEnabled ? "Radio On" : "Radio Off"}</span>
+                </button>
+                <button
+                  type="button"
+                  className={`mobile-drawer-tool ${soundEnabled ? "is-active" : ""}`}
+                  onClick={() => {
+                    const next = !soundEnabled;
+                    setSoundEnabled(next);
+                    if (next) playSfx("sparkle", true);
+                  }}
+                  aria-label={soundEnabled ? "Mute sound effects" : "Enable sound effects"}
+                >
+                  {soundEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
+                  <span>{soundEnabled ? "SFX On" : "SFX Off"}</span>
+                </button>
+                <button
+                  type="button"
+                  className="mobile-drawer-tool"
+                  onClick={() => {
+                    playSfx("sparkle");
+                    setAppearance((current) => (current === "dark" ? "light" : "dark"));
+                  }}
+                  aria-label={appearance === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+                >
+                  {appearance === "dark" ? <Sun size={14} /> : <Moon size={14} />}
+                  <span>{appearance === "dark" ? "Light" : "Dark"}</span>
+                </button>
+              </div>
             </nav>
 
             <div className="top-actions">
