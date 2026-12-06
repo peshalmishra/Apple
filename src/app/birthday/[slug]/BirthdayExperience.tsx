@@ -34,6 +34,7 @@ import CelebrationCanvas from "@/components/CelebrationCanvas";
 import CustomCursor from "@/components/CustomCursor";
 import GiftUnwrapScreen from "@/components/GiftUnwrapScreen";
 import LetterSection from "@/components/LetterSection";
+import MilkMochaCelebration from "@/components/MilkMochaCelebration";
 import OpenWhenSection from "@/components/OpenWhenSection";
 import PlayZone from "@/components/PlayZone";
 import SurpriseCakeSection from "@/components/SurpriseCakeSection";
@@ -189,32 +190,50 @@ function CountdownSection({
   birthday,
   receiver,
   reducedMotion,
+  onCelebrate,
   onEnter,
 }: {
   birthday: string;
   receiver: string;
   reducedMotion: boolean;
+  onCelebrate: () => void;
   onEnter: () => void;
 }) {
   const [now, setNow] = useState(0);
+  const [previewToday, setPreviewToday] = useState(false);
+  const wasTodayRef = useRef<boolean | null>(null);
   const birthdayDate = new Date(`${birthday}T00:00:00`);
   const validBirthday = !Number.isNaN(birthdayDate.getTime());
 
   useEffect(() => {
-    if (!validBirthday) return;
+    const checkPreview = new URLSearchParams(window.location.search).get("birthday") === "today";
+    const initTimer = window.setTimeout(() => setPreviewToday(checkPreview), 0);
+    if (!validBirthday) return () => window.clearTimeout(initTimer);
     const update = () => setNow(Date.now());
     update();
     const timer = window.setInterval(update, 1000);
-    return () => window.clearInterval(timer);
+    return () => {
+      window.clearTimeout(initTimer);
+      window.clearInterval(timer);
+    };
   }, [birthday, validBirthday]);
-
-  if (!validBirthday) return null;
 
   const nowDate = now > 0 ? new Date(now) : null;
   const isToday =
-    nowDate !== null &&
-    nowDate.getMonth() === birthdayDate.getMonth() &&
-    nowDate.getDate() === birthdayDate.getDate();
+    previewToday ||
+    (nowDate !== null &&
+      nowDate.getMonth() === birthdayDate.getMonth() &&
+      nowDate.getDate() === birthdayDate.getDate());
+
+  useEffect(() => {
+    if (now === 0 && !previewToday) return;
+    if (wasTodayRef.current === false && isToday) {
+      onCelebrate();
+    }
+    wasTodayRef.current = isToday;
+  }, [isToday, now, previewToday, onCelebrate]);
+
+  if (!validBirthday) return null;
 
   const targetDate = new Date(birthdayDate);
   if (now > 0) {
@@ -222,16 +241,16 @@ function CountdownSection({
     targetDate.setFullYear(currentYear);
     if (targetDate.getTime() <= now) targetDate.setFullYear(currentYear + 1);
   }
-  const remaining = now > 0 ? Math.max(0, targetDate.getTime() - now) : 0;
+  const remaining = isToday ? 0 : now > 0 ? Math.max(0, targetDate.getTime() - now) : 0;
   const units = [
-    { value: now > 0 ? String(Math.floor(remaining / 86_400_000)) : "---", label: "DAYS", emoji: "🎂" },
-    { value: now > 0 ? String(Math.floor((remaining / 3_600_000) % 24)).padStart(2, "0") : "--", label: "HRS", emoji: "🧸" },
-    { value: now > 0 ? String(Math.floor((remaining / 60_000) % 60)).padStart(2, "0") : "--", label: "MIN", emoji: "❤️" },
-    { value: now > 0 ? String(Math.floor((remaining / 1000) % 60)).padStart(2, "0") : "--", label: "SEC", emoji: "✨" },
+    { value: isToday ? "00" : now > 0 ? String(Math.floor(remaining / 86_400_000)) : "---", label: "DAYS", emoji: "🎂" },
+    { value: isToday ? "00" : now > 0 ? String(Math.floor((remaining / 3_600_000) % 24)).padStart(2, "0") : "--", label: "HRS", emoji: "🧸" },
+    { value: isToday ? "00" : now > 0 ? String(Math.floor((remaining / 60_000) % 60)).padStart(2, "0") : "--", label: "MIN", emoji: "❤️" },
+    { value: isToday ? "00" : now > 0 ? String(Math.floor((remaining / 1000) % 60)).padStart(2, "0") : "--", label: "SEC", emoji: "✨" },
   ];
 
   return (
-    <section id="countdown" className="countdown-section" onMouseEnter={onEnter}>
+    <section id="countdown" className={`countdown-section ${isToday ? "is-birthday-today" : ""}`} onMouseEnter={onEnter}>
       <div className="countdown-content page-width">
         <div className="countdown-decor" aria-hidden="true">
           <span>🎂</span>
@@ -264,6 +283,8 @@ function CountdownSection({
             </div>
           ))}
         </div>
+
+        {isToday && <MilkMochaCelebration receiver={receiver} onCelebrate={onCelebrate} />}
       </div>
       <SectionDivider />
     </section>
@@ -1096,6 +1117,7 @@ export default function BirthdayExperience({ slug, initialPage }: Props) {
             birthday={page.birthday}
             receiver={receiver}
             reducedMotion={reducedMotion}
+            onCelebrate={triggerBurst}
             onEnter={() => setSection("countdown")}
           />
 
